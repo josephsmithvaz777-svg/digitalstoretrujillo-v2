@@ -191,3 +191,29 @@ DROP POLICY IF EXISTS "Anyone can read payment proofs" ON storage.objects;
 CREATE POLICY "Anyone can read payment proofs"
     ON storage.objects FOR SELECT
     USING (bucket_id = 'payment-proofs');
+
+-- ============================================
+-- TABLA: store_settings
+-- ============================================
+CREATE TABLE IF NOT EXISTS store_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE store_settings ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Anyone can read public store settings" ON store_settings;
+CREATE POLICY "Anyone can read public store settings"
+    ON store_settings FOR SELECT
+    USING (key = 'paypal_email');
+
+DROP TRIGGER IF EXISTS update_store_settings_updated_at ON store_settings;
+CREATE TRIGGER update_store_settings_updated_at
+    BEFORE UPDATE ON store_settings
+    FOR EACH ROW
+    EXECUTE FUNCTION update_updated_at_column();
+
+INSERT INTO store_settings (key, value)
+VALUES ('paypal_email', 'streamingco.net@gmail.com')
+ON CONFLICT (key) DO NOTHING;

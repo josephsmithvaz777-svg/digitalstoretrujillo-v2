@@ -2,9 +2,11 @@
 import Layout from "../layouts/Layout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import { getPaypalEmail } from "../lib/supabase";
 
 const title = "Payment - DigitalStoreTrujillo";
 const description = "Choose your payment method";
+const paypalEmail = await getPaypalEmail();
 ---
 
 <Layout title={title} description={description}>
@@ -1078,7 +1080,7 @@ const description = "Choose your payment method";
                         data-i18n="pay_paypal_button"
                     >
                         <span class="material-symbols-outlined"
-                            >open_in_new</span
+                            >arrow_forward</span
                         >
                         Continue with PayPal
                     </button>
@@ -1121,8 +1123,11 @@ const description = "Choose your payment method";
                                 PayPal Account
                             </p>
                             <div class="flex items-center justify-between">
-                                <p class="text-white font-bold text-sm">
-                                    joseph.vasquez@digitalstoretrujillo.store
+                                <p
+                                    id="paypal-email-value"
+                                    class="text-white font-bold text-sm break-all"
+                                >
+                                    {paypalEmail}
                                 </p>
                                 <button
                                     id="copy-paypal-email"
@@ -1582,7 +1587,7 @@ const description = "Choose your payment method";
             if (e.target === paypalModal) closePayPalModalFn();
         });
 
-    // PayPal Checkout Button - Opens PayPal popup
+    // PayPal Checkout Button - same-tab redirect (avoids mobile popup blockers)
     if (paypalCheckoutBtn) {
         paypalCheckoutBtn.addEventListener("click", async () => {
             const originalText = paypalCheckoutBtn.innerHTML;
@@ -1624,31 +1629,15 @@ const description = "Choose your payment method";
                 if (!response.ok)
                     throw new Error(data.error || "Failed to initiate payment");
 
-                // Open PayPal Popup
-                const width = 450;
-                const height = 700;
-                const left = window.screenX + (window.outerWidth - width) / 2;
-                const top = window.screenY + (window.outerHeight - height) / 2;
-
-                const paypalPopup = window.open(
-                    data.url,
-                    "PayPalCheckout",
-                    `width=${width},height=${height},left=${left},top=${top},status=no,resizable=yes,scrollbars=yes`,
-                );
-
-                if (
-                    !paypalPopup ||
-                    paypalPopup.closed ||
-                    typeof paypalPopup.closed === "undefined"
-                ) {
-                    alert(
-                        "Por favor, activa las ventanas emergentes (popups) para completar el pago.",
-                    );
+                if (data.orderId) {
+                    localStorage.setItem("lastOrderId", data.orderId);
                 }
 
-                // Reset button state
-                paypalCheckoutBtn.disabled = false;
-                paypalCheckoutBtn.innerHTML = originalText;
+                if (!data.url) {
+                    throw new Error("PayPal no devolvió una URL de pago");
+                }
+
+                window.location.href = data.url;
             } catch (error: any) {
                 console.error("PayPal Error:", error);
                 alert(
@@ -1664,7 +1653,9 @@ const description = "Choose your payment method";
     const copyPayPalEmail = document.getElementById("copy-paypal-email");
     if (copyPayPalEmail) {
         copyPayPalEmail.addEventListener("click", () => {
-            const email = "joseph.vasquez@digitalstoretrujillo.store";
+            const email =
+                document.getElementById("paypal-email-value")?.textContent?.trim() ||
+                "";
             navigator.clipboard
                 .writeText(email)
                 .then(() => alert("PayPal email copiado!"));
@@ -1816,19 +1807,25 @@ const description = "Choose your payment method";
     // Check for success status in URL (Redirect from Cryptomus/PayPal or postMessage)
     window.addEventListener("load", () => {
         const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get("status") === "success") {
+        const status = urlParams.get("status");
+        const returnedOrderId = urlParams.get("orderId");
+
+        if (returnedOrderId) {
+            localStorage.setItem("lastOrderId", returnedOrderId);
+        }
+
+        if (status === "success") {
             showSuccessModal();
+        } else if (status === "cancel") {
+            alert(
+                "El pago con PayPal fue cancelado. Puedes intentar de nuevo o usar la transferencia manual.",
+            );
+        } else if (status === "error") {
+            alert(
+                "No se pudo verificar el pago con PayPal. Intenta de nuevo o usa la transferencia manual.",
+            );
         }
     });
-
-    // Message listener for modals/popups (iFrames/Popups)
-    window.addEventListener("message", (event) => {
-        if (event.data.type === "paypal_success") {
-            showSuccessModal();
-        }
-    });
-
-    // PayPal Modal Functions (Removed - now using popup)
 
     // Yape Modal Functions
     const yapeModal = document.getElementById("yape-modal");

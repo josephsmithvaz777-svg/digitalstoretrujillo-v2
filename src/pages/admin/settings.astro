@@ -1,0 +1,170 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { getPaypalEmail } from "../../lib/supabase";
+
+const paypalEmail = await getPaypalEmail();
+---
+
+<AdminLayout title="Configuración" activePage="settings">
+    <div
+        id="toast-container"
+        class="fixed top-4 right-4 z-50 flex flex-col gap-3 pointer-events-none"
+    >
+    </div>
+
+    <div class="mb-6">
+        <h1 class="text-white text-2xl font-bold mb-1">Configuración</h1>
+        <p class="text-text-muted text-sm">
+            Datos de pago que se muestran a los clientes
+        </p>
+    </div>
+
+    <form
+        id="settings-form"
+        class="bg-card-dark border border-border-dark rounded-xl p-6 max-w-xl space-y-6"
+    >
+        <div class="flex items-center gap-3">
+            <div
+                class="w-10 h-10 rounded-lg bg-[#0070ba]/20 flex items-center justify-center border border-[#0070ba]/30 p-2"
+            >
+                <img
+                    src="/assets/paypal-icon.svg"
+                    alt="PayPal"
+                    class="w-full h-full object-contain"
+                />
+            </div>
+            <div>
+                <h2 class="text-white font-bold">PayPal</h2>
+                <p class="text-text-muted text-xs">
+                    Correo para transferencias manuales
+                </p>
+            </div>
+        </div>
+
+        <div>
+            <label
+                for="paypal_email"
+                class="block text-sm font-medium text-white mb-2"
+            >
+                Correo de PayPal
+            </label>
+            <input
+                type="email"
+                id="paypal_email"
+                name="paypal_email"
+                required
+                maxlength="254"
+                value={paypalEmail}
+                class="w-full px-4 py-3 bg-background-dark border border-border-dark rounded-lg text-white placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                placeholder="correo@paypal.com"
+            />
+            <p class="text-text-muted text-xs mt-2">
+                Este correo aparece en la pantalla de pago para que el cliente
+                envíe el dinero de forma manual.
+            </p>
+        </div>
+
+        <button
+            type="submit"
+            id="save-settings-btn"
+            class="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 bg-primary hover:bg-red-700 text-white font-bold rounded-lg transition-all transform active:scale-[0.98] shadow-lg shadow-primary/20"
+        >
+            <span class="material-symbols-outlined text-[20px]">save</span>
+            Guardar cambios
+        </button>
+    </form>
+</AdminLayout>
+
+<script>
+    import { supabase } from "../../lib/supabase";
+
+    function showToast(
+        message: string,
+        type: "success" | "error" | "info" = "success",
+        duration: number = 3000,
+    ) {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+
+        const toast = document.createElement("div");
+        toast.className = `
+                flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl
+                pointer-events-auto min-w-[300px]
+                ${
+                    type === "success"
+                        ? "bg-green-500/10 border-green-500/20 text-green-400"
+                        : type === "info"
+                          ? "bg-blue-500/10 border-blue-500/20 text-blue-400"
+                          : "bg-red-500/10 border-red-500/20 text-red-400"
+                }
+            `;
+
+        const icon =
+            type === "success"
+                ? "check_circle"
+                : type === "info"
+                  ? "info"
+                  : "error";
+
+        toast.innerHTML = `
+                <span class="material-symbols-outlined">${icon}</span>
+                <span class="font-medium text-sm flex-1">${message}</span>
+            `;
+
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), duration);
+    }
+
+    const form = document.getElementById("settings-form") as HTMLFormElement;
+    const saveBtn = document.getElementById(
+        "save-settings-btn",
+    ) as HTMLButtonElement;
+    const emailInput = document.getElementById(
+        "paypal_email",
+    ) as HTMLInputElement;
+
+    form?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const paypalEmail = emailInput?.value.trim();
+        if (!paypalEmail) {
+            showToast("Ingresa un correo de PayPal", "error");
+            return;
+        }
+
+        const originalHtml = saveBtn.innerHTML;
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = `<span class="material-symbols-outlined animate-spin text-[20px]">progress_activity</span> Guardando...`;
+
+        try {
+            const {
+                data: { session },
+            } = await supabase.auth.getSession();
+
+            const response = await fetch("/api/admin/settings", {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${session?.access_token}`,
+                },
+                body: JSON.stringify({ paypal_email: paypalEmail }),
+            });
+
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.error || "No se pudo guardar");
+            }
+
+            if (result.paypal_email) {
+                emailInput.value = result.paypal_email;
+            }
+
+            showToast("Correo de PayPal actualizado", "success");
+        } catch (error: any) {
+            showToast(error.message || "Error al guardar", "error");
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = originalHtml;
+        }
+    });
+</script>

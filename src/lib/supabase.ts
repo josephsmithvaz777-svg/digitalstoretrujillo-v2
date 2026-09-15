@@ -884,3 +884,58 @@ export async function clearCartInDB(userId: string) {
     console.error('Error clearing cart in DB:', error);
   }
 }
+
+// ============================================
+// Store Settings
+// ============================================
+
+export const DEFAULT_PAYPAL_EMAIL = 'streamingco.net@gmail.com';
+export const STORE_SETTING_PAYPAL_EMAIL = 'paypal_email';
+
+function getSettingsClient() {
+  return (typeof window === 'undefined' && supabaseAdmin) ? supabaseAdmin : supabase;
+}
+
+export async function getStoreSetting(key: string): Promise<string | null> {
+  const client = getSettingsClient();
+  const { data, error } = await client
+    .from('store_settings')
+    .select('value')
+    .eq('key', key)
+    .maybeSingle();
+
+  if (error) {
+    console.error('Error fetching store setting:', error);
+    return null;
+  }
+
+  return data?.value ?? null;
+}
+
+export async function getPaypalEmail(): Promise<string> {
+  const value = await getStoreSetting(STORE_SETTING_PAYPAL_EMAIL);
+  const email = value?.trim();
+  return email || DEFAULT_PAYPAL_EMAIL;
+}
+
+export async function updateStoreSetting(key: string, value: string): Promise<boolean> {
+  if (!supabaseAdmin) {
+    console.error('Supabase admin client not initialized');
+    return false;
+  }
+
+  const { error } = await supabaseAdmin
+    .from('store_settings')
+    .upsert({
+      key,
+      value,
+      updated_at: new Date().toISOString(),
+    });
+
+  if (error) {
+    console.error('Error updating store setting:', error);
+    return false;
+  }
+
+  return true;
+}

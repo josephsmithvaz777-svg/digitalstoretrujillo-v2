@@ -8,11 +8,25 @@ export const GET: APIRoute = async ({ url }) => {
         const paypalOrderId = url.searchParams.get('token'); // PayPal provides 'token' which is the Order ID
 
         if (!orderId || !paypalOrderId) {
-            return new Response(JSON.stringify({ error: 'Missing order information' }), { status: 400 });
+            const errorUrl = '/payment?status=error';
+            return new Response(`
+                <html>
+                    <head>
+                        <meta charset="utf-8">
+                        <meta http-equiv="refresh" content="0;url=${errorUrl}">
+                    </head>
+                    <body>
+                        <script>window.location.replace('${errorUrl}');</script>
+                    </body>
+                </html>
+            `, {
+                status: 200,
+                headers: { 'Content-Type': 'text/html' }
+            });
         }
 
         if (!supabaseAdmin) {
-            return new Response(JSON.stringify({ error: 'Supabase Admin client not initialized' }), { status: 500 });
+            throw new Error('Supabase Admin client not initialized');
         }
 
         // 1. Capture the PayPal payment
@@ -34,26 +48,21 @@ export const GET: APIRoute = async ({ url }) => {
                 throw new Error('Payment captured but failed to update order in database');
             }
 
-            // Return a success script that can be handled by the parent window (if in iframe/popup)
+            const successUrl = `/payment?status=success&orderId=${encodeURIComponent(orderId)}&verified=true`;
             return new Response(`
                 <html>
+                    <head>
+                        <meta charset="utf-8">
+                        <meta http-equiv="refresh" content="0;url=${successUrl}">
+                        <title>Pago verificado</title>
+                    </head>
                     <body>
                         <script>
-                            if (window.opener) {
-                                // If opened as a popup
-                                window.opener.postMessage({ type: 'paypal_success', orderId: '${orderId}' }, '*');
-                                window.close();
-                            } else if (window.parent && window.parent !== window) {
-                                // If in iframe
-                                window.parent.postMessage({ type: 'paypal_success', orderId: '${orderId}' }, '*');
-                            } else {
-                                // Normal redirect
-                                window.location.href = '/payment?status=success&orderId=${orderId}&verified=true';
-                            }
+                            window.location.replace('${successUrl}');
                         </script>
                         <div style="font-family: sans-serif; text-align: center; padding-top: 50px;">
                             <h2>Pago Verificado</h2>
-                            <p>Procesando tu pedido... Ya puedes cerrar esta ventana.</p>
+                            <p>Redirigiendo a tu pedido...</p>
                         </div>
                     </body>
                 </html>
@@ -69,6 +78,27 @@ export const GET: APIRoute = async ({ url }) => {
 
     } catch (error: any) {
         console.error('PayPal Capture Error:', error);
-        return new Response(JSON.stringify({ error: error.message || 'Internal Server Error' }), { status: 500 });
+        const orderId = url.searchParams.get('orderId') || '';
+        const errorUrl = `/payment?status=error&orderId=${encodeURIComponent(orderId)}`;
+        return new Response(`
+            <html>
+                <head>
+                    <meta charset="utf-8">
+                    <meta http-equiv="refresh" content="0;url=${errorUrl}">
+                    <title>Error de pago</title>
+                </head>
+                <body>
+                    <script>
+                        window.location.replace('${errorUrl}');
+                    </script>
+                    <p>No se pudo verificar el pago. Redirigiendo...</p>
+                </body>
+            </html>
+        `, {
+            status: 200,
+            headers: {
+                'Content-Type': 'text/html'
+            }
+        });
     }
 };

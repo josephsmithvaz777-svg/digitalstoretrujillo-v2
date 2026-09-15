@@ -125,6 +125,20 @@ const { title, activePage = "dashboard" } = Astro.props;
                         >
                         <span class="font-medium">Usuarios</span>
                     </a>
+
+                    <a
+                        href="/admin/settings"
+                        class={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                            activePage === "settings"
+                                ? "bg-primary text-white"
+                                : "text-text-muted hover:bg-background-dark hover:text-white"
+                        }`}
+                    >
+                        <span class="material-symbols-outlined text-xl"
+                            >settings</span
+                        >
+                        <span class="font-medium">Configuración</span>
+                    </a>
                 </nav>
                 
                 <!-- User Info -->
@@ -285,6 +299,20 @@ const { title, activePage = "dashboard" } = Astro.props;
                             >group</span
                         >
                         <span class="font-medium">Usuarios</span>
+                    </a>
+
+                    <a
+                        href="/admin/settings"
+                        class={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                            activePage === "settings"
+                                ? "bg-primary text-white"
+                                : "text-text-muted hover:bg-background-dark hover:text-white"
+                        }`}
+                    >
+                        <span class="material-symbols-outlined text-xl"
+                            >settings</span
+                        >
+                        <span class="font-medium">Configuración</span>
                     </a>
                 </nav>
 
