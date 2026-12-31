@@ -68,7 +68,7 @@ export async function notifyNewOrder(order: any) {
 <b>📦 Productos:</b>
 ${productsList}
 
-<a href="https://digitalstoretrujillo.store/admin/orders">Ver detalles en Admin</a>
+<a href="https://digitalstoretrujillo.es/admin/orders">Ver detalles en Admin</a>
     `.trim();
 
     // 2. Email Content
@@ -164,7 +164,7 @@ ${productsList}
                                 <table width="100%" border="0" cellspacing="0" cellpadding="0">
                                     <tr>
                                         <td align="center">
-                                            <a href="https://digitalstoretrujillo.store/admin/orders" style="background-color: #E50914; color: #ffffff; display: inline-block; padding: 16px 32px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 16px; transition: all 0.3s ease;">
+                                            <a href="https://digitalstoretrujillo.es/admin/orders" style="background-color: #E50914; color: #ffffff; display: inline-block; padding: 16px 32px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 16px; transition: all 0.3s ease;">
                                                 Gestionar Orden
                                             </a>
                                         </td>

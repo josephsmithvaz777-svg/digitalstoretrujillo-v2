@@ -92,7 +92,7 @@ export function getOrderConfirmationTemplate(customerName: string, orderNumber: 
 
           <p>Ya puedes acceder a tus productos digitales y credenciales directamente desde tu panel de usuario.</p>
           
-          <a href="${import.meta.env.PUBLIC_URL || 'https://digitalstoretrujillo.store'}/account" class="btn">Ver Mis Productos</a>
+          <a href="${import.meta.env.PUBLIC_URL || 'https://digitalstoretrujillo.es'}/account" class="btn">Ver Mis Productos</a>
           
           <p style="margin-top: 25px; font-size: 14px; color: #666;">
             Si tienes alguna duda, puedes responder a este correo o contactarnos por WhatsApp.

@@ -43,7 +43,7 @@ serve(async (req) => {
 
           <p style="color: #a3a3a3; line-height: 1.6; font-size: 16px;">Ya puedes acceder a tus productos desde tu panel.</p>
           
-          <a href="https://digitalstoretrujillo.store/account" style="display: inline-block; background-color: #ef4444; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">Ver Mis Productos</a>
+          <a href="https://digitalstoretrujillo.es/account" style="display: inline-block; background-color: #ef4444; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">Ver Mis Productos</a>
         </div>
       </div>
     </body>
