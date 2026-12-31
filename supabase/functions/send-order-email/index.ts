@@ -1,8 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 
 const MAILGUN_API_KEY = Deno.env.get("MAILGUN_API_KEY") || "";
-const MAILGUN_DOMAIN = "digitalstoretrujillo.store";
-const FROM_EMAIL = "noreply@digitalstoretrujillo.store";
+const MAILGUN_DOMAIN = "digitalstoretrujillo.es";
+const FROM_EMAIL = "noreply@digitalstoretrujillo.es";
 
 serve(async (req) => {
     try {
