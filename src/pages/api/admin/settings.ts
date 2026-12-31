@@ -6,7 +6,7 @@ import {
     STORE_SETTING_PAYPAL_EMAIL,
 } from '../../../lib/supabase';
 
-const ADMIN_EMAIL = 'admin@digitalstoretrujillo.store';
+const ADMIN_EMAIL = 'admin@digitalstoretrujillo.es';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const GET: APIRoute = async ({ request }) => {

@@ -6,7 +6,7 @@ export const POST: APIRoute = async ({ request }) => {
         // --- Auth check: only admins can transfer orders ---
         const authHeader = request.headers.get('Authorization');
         const user = await getAdminUserFromToken(authHeader);
-        if (!user || user.email !== 'admin@digitalstoretrujillo.store') {
+        if (!user || user.email !== 'admin@digitalstoretrujillo.es') {
             return new Response(JSON.stringify({ error: 'No autorizado' }), { status: 401 });
         }
 

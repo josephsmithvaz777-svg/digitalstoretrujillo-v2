@@ -6,7 +6,7 @@ export const POST: APIRoute = async ({ request }) => {
         const authHeader = request.headers.get('Authorization');
         const adminUser = await getAdminUserFromToken(authHeader);
 
-        if (!adminUser || adminUser.email !== 'admin@digitalstoretrujillo.store') {
+        if (!adminUser || adminUser.email !== 'admin@digitalstoretrujillo.es') {
             return new Response(JSON.stringify({ error: 'No autorizado' }), { status: 401 });
         }
 

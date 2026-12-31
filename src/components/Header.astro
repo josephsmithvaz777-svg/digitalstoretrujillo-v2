@@ -179,7 +179,7 @@ import CartIcon from "./CartIcon.astro";
                     data: { user },
                 } = await supabase.auth.getUser();
                 const isAdmin =
-                    user?.email === "admin@digitalstoretrujillo.store";
+                    user?.email === "admin@digitalstoretrujillo.es";
 
                 if (isAdmin && adminPanelLink) {
                     adminPanelLink.classList.remove("hidden");

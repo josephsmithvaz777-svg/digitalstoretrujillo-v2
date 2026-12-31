@@ -7,7 +7,7 @@ export const POST: APIRoute = async ({ request }) => {
     const user = await getAdminUserFromToken(authHeader);
 
     // Strict admin check - match email or custom role
-    if (!user || user.email !== 'admin@digitalstoretrujillo.store') {
+    if (!user || user.email !== 'admin@digitalstoretrujillo.es') {
         return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
     }
 

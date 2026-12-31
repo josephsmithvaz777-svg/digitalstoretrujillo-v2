@@ -449,7 +449,7 @@ export async function isAdmin(): Promise<boolean> {
   if (!user) return false;
 
   // Check if user email matches admin email
-  return user.email === 'admin@digitalstoretrujillo.store';
+  return user.email === 'admin@digitalstoretrujillo.es';
 }
 
 // ============================================
