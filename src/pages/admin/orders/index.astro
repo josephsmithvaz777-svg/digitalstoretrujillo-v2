@@ -1482,22 +1482,39 @@ const orders = await getAllOrders();
 
                 // Check if we have delivery info to format the special message
                 if (deliveryInfo.length > 0) {
-                    // Create formatted message for delivered items
-                    const formattedItems = deliveryInfo
-                        .map((info: any) => {
-                            const date = info.expiration_date
-                                ? (() => {
-                                      const [y, m, d] =
-                                          info.expiration_date.split("-");
-                                      return `${d}/${m}/${y}`;
-                                  })()
-                                : "N/A";
+                    // Create formatted message for delivered items (no credentials)
+                    const products = deliveryInfo
+                        .map((info: any) => info.title.toUpperCase())
+                        .join(", ");
+                    const expiring = deliveryInfo.filter(
+                        (info: any) => info.expiration_date,
+                    );
+                    const formatExpiration = (value: string) => {
+                        const [y, m, d] = value.split("-");
+                        return `${d}/${m}/${y}`;
+                    };
+                    let expiration = "";
+                    if (expiring.length > 0) {
+                        const dates = new Set(
+                            expiring.map((info: any) => info.expiration_date),
+                        );
+                        if (
+                            dates.size === 1 &&
+                            expiring.length === deliveryInfo.length
+                        ) {
+                            expiration = `🗓️ *Vencimiento:* ${formatExpiration(expiring[0].expiration_date)}\n\n`;
+                        } else {
+                            const details = expiring
+                                .map(
+                                    (info: any) =>
+                                        `- ${info.title.toUpperCase()}: ${formatExpiration(info.expiration_date)}`,
+                                )
+                                .join("\n");
+                            expiration = `🗓️ *Vencimiento:*\n${details}\n\n`;
+                        }
+                    }
 
-                            return `⭕ *${info.title.toUpperCase()}* ⭕\n\n📧 *Correo:* ${info.account_email}\n🔑 *Contraseña:* ${info.account_password}\n\n${info.pin ? `🔒 *PIN/Perfil:* ${info.pin}\n` : ""}\n⚠️ *Reglas de uso* ⚠️\n${info.instructions}\n\n🗓️ *Vencimiento:* ${date}`;
-                        })
-                        .join("\n\n------------------\n\n");
-
-                    message = `¡Hola ${name}! 👋\nAquí tienes tu pedido *#${num}*:\n\n${formattedItems}\n\n¡Gracias por tu compra! ✨`;
+                    message = `¡Hola ${name}! 👋\n\n¡Gracias por tu compra en *Digital Store Trujillo*! ✨\n\n🧾 *Pedido:* #${num}\n📺 *Servicio:* ${products}\n\n🔐 Tus credenciales (correo, contraseña y PIN) ya están disponibles en tu cuenta:\n👉 https://digitalstoretrujillo.es/account\n\n${expiration}Recuerda revisar ahí las reglas de uso. Si tienes alguna duda, escríbenos por aquí. 🙌`;
                 } else {
                     // Fallback to standard message
                     let productList = "";
